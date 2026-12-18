@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="#0f766e" name="theme-color"/>
+<link href="manifest.json" rel="manifest"/>
+<link href="icon-192.png" rel="icon" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="VoltHome" name="apple-mobile-web-app-title"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="yes" name="mobile-web-app-capable"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<title>VoltHome · Carregamento elétrico</title>
+<style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --header: #1e293b;
+      --sub: #334155;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-light: #ccfbf1;
+      --input-bg: #eff6ff;
+      --input-text: #1d4ed8;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --info-bg: #f0fdfa;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+    header {
+      background: var(--header);
+      color: #fff;
+      padding: 15px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-align: center;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 4px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      background: #e2e8f0;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 5px rgba(15, 118, 110, 0.25);
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .card-header {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header.dark { background: var(--header); }
+    .step-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: none;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 10px;
+      min-height: 48px;
+    }
+    .row:nth-child(even) { background: #f8fafc; }
+    .row:last-child { border-bottom: none; }
+    .row.highlight {
+      background: var(--accent-light);
+      border-bottom: 2px solid var(--accent);
+    }
+    .row.warn {
+      background: var(--warn-bg);
+      border-bottom: 2px solid #d97706;
+    }
+    .label-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .row.highlight .label,
+    .row.input-row .label {
+      font-weight: 700;
+    }
+    select, input[type="number"] {
+      width: 168px;
+      max-width: 55%;
+      height: 38px;
+      border-radius: 8px;
+      border: 1.5px solid var(--accent);
+      background: var(--input-bg);
+      color: var(--input-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      text-align-last: center;
+      padding: 0 6px;
+      outline: none;
+    }
+    select#cenario {
+      width: 196px;
+      font-size: 0.85rem;
+    }
+    .value {
+      min-width: 118px;
+      text-align: right;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 4px 2px;
+    }
+    .row.highlight .value {
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+    .row.warn .value {
+      color: var(--warn-text);
+      font-size: 0.96rem;
+    }
+
+    /* Bloco visual interativo da bateria (1% em 1%) */
+    .battery-box {
+      padding: 12px 14px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .battery-visual-wrap {
+      margin-bottom: 12px;
+    }
+    .battery-bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--sub);
+    }
+    .battery-stage {
+      position: relative;
+      padding: 6px 0 4px;
+    }
+    .battery-shell {
+      position: relative;
+      height: 32px;
+      background: #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid #94a3b8;
+      user-select: none;
+    }
+    .battery-range-overlay {
+      position: relative;
+      height: 26px;
+      margin-top: -29px;
+      z-index: 6;
+      pointer-events: none;
+    }
+    input[type="range"].bar-slider {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 26px;
+      margin: 0;
+      background: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: none;
+      z-index: 7;
+    }
+    input[type="range"].bar-slider::-webkit-slider-runnable-track {
+      height: 26px;
+      background: transparent;
+      border: none;
+    }
+    input[type="range"].bar-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: auto;
+      width: 18px;
+      height: 26px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #0f172a;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      cursor: ew-resize;
+    }
+    input[type="range"].bar-slider.target-slider::-webkit-slider-thumb {
+      border-color: #0f766e;
+      background: #f0fdfa;
+    }
+    input[type="range"].bar-slider::-moz-range-track {
+      height: 26px;
+      background: transparent;
+      border: none;
+    }
+    input[type="range"].bar-slider::-moz-range-thumb {
+      pointer-events: auto;
+      width: 18px;
+      height: 26px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #0f172a;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      cursor: ew-resize;
+    }
+    input[type="range"].bar-slider.target-slider::-moz-range-thumb {
+      border-color: #0f766e;
+      background: #f0fdfa;
+    }
+    .battery-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 5px;
+      padding: 0 2px;
+    }
+    .battery-current-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: #64748b;
+      transition: width 0.15s ease;
+      z-index: 1;
+    }
+    .battery-elapsed-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, #0284c7, #0ea5e9);
+      transition: left 0.15s ease, width 0.15s ease;
+      z-index: 2;
+    }
+    .battery-added-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, #0d9488, #14b8a6);
+      transition: left 0.15s ease, width 0.15s ease;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .battery-added-fill.charging-active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        -55deg,
+        rgba(255, 255, 255, 0.28) 0px,
+        rgba(255, 255, 255, 0.28) 9px,
+        rgba(255, 255, 255, 0.04) 9px,
+        rgba(255, 255, 255, 0.04) 18px
+      );
+      background-size: 36px 28px;
+      animation: chargeFlow 1.05s linear infinite;
+    }
+    @keyframes chargeFlow {
+      0% { background-position: 0 0; }
+      100% { background-position: 36px 0; }
+    }
+    .battery-bar-labels {
+      position: relative;
+      z-index: 4;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.75);
+      padding: 0 8px;
+      white-space: nowrap;
+    }
+    .battery-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .slider-group {
+      margin-top: 10px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .slider-top span {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-btn {
+      width: 32px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1.5px solid var(--accent);
+      background: var(--input-bg);
+      color: var(--input-text);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .step-btn:active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .pct-pill {
+      min-width: 52px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--input-text);
+      background: var(--input-bg);
+      border: 1.5px solid var(--accent);
+      border-radius: 7px;
+      padding: 3px 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Botões de seleção de corrente (6A a 32A) */
+    .amp-box {
+      padding: 12px 14px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .amp-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .amp-box-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .amp-box-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .amp-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 3px;
+    }
+    .amp-btn {
+      padding: 5px 1px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-width: 0;
+      transition: all 0.14s ease;
+    }
+    .amp-btn .amp-val {
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+    .amp-btn .amp-kw {
+      font-size: 0.56rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+    .amp-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
+    }
+    .amp-btn.active .amp-kw {
+      color: #ccfbf1;
+    }
+
+    /* Botões compactos de cenário integrados no Passo 2 */
+    .scen-box {
+      padding: 12px 14px 10px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .scen-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .time-slider-box {
+      padding: 10px 14px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .scen-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+    .scen-btn .scen-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .scen-btn .scen-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+    .scen-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
+    }
+    .scen-btn.active .scen-sub {
+      color: #ccfbf1;
+    }
+    .scen-inline-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-light);
+      border-top: 1px solid #99f6e4;
+      border-bottom: 2px solid var(--accent);
+      padding: 10px 14px;
+    }
+    .scen-inline-summary.warn {
+      background: var(--warn-bg);
+      border-top-color: #fde68a;
+      border-bottom-color: #d97706;
+    }
+    .scen-sum-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .scen-sum-lbl {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--sub);
+    }
+    .scen-sum-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .scen-inline-summary.warn .scen-sum-val {
+      color: var(--warn-text);
+    }
+    .scen-sum-meta {
+      text-align: right;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    /* Cartão Didático / Explicação Dinâmica */
+    .didactic-banner {
+      background: var(--info-bg);
+      border-left: 4px solid var(--accent);
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #134e4a;
+      border-bottom: 1px solid #ccfbf1;
+    }
+    .didactic-banner strong {
+      color: #0f766e;
+    }
+    .formula-box {
+      background: #f8fafc;
+      border-top: 1px dashed #cbd5e1;
+      padding: 9px 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .formula-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: 3px;
+    }
+
+    /* Guia Didático (Aba 4) */
+    .guide-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .guide-item:last-child { border-bottom: none; }
+    .guide-item h3 {
+      margin: 0 0 5px;
+      font-size: 0.94rem;
+      color: var(--accent-dark);
+    }
+    .guide-item p {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--sub);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th {
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 4px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+    }
+    td {
+      padding: 9px 4px;
+      text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr.active-amp td {
+      background: var(--accent-light);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .db-table td:nth-child(1),
+    .db-table td:nth-child(2) {
+      text-align: left;
+      padding-left: 10px;
+    }
+    .db-table td:nth-child(1) { font-weight: 700; }
+    .search-box {
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-box input {
+      width: 100%;
+      max-width: 100%;
+      text-align: left;
+      text-align-last: left;
+      padding: 0 12px;
+      font-weight: 500;
+    }
+    .site-footer {
+      text-align: right;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 14px 4px 6px;
+      letter-spacing: 0.2px;
+    }
+    .hidden { display: none; }
+  
+:root{--bg:#f4f7f6;--header:#102c2b;--accent:#0f766e;--accent-light:#d9f5e9;--input-bg:#f0f5f4;--input-text:#102c2b;--text:#163331;--muted:#607572;--border:#e0e9e6}body{padding-bottom:100px;font-size:16px}header{background:var(--bg);color:var(--text);box-shadow:none;display:flex;align-items:center;justify-content:space-between;max-width:680px;margin:auto;padding:16px 20px;position:static}.brand{display:flex;align-items:center;gap:12px}.brand b{font-size:23px;letter-spacing:-1px}.brand small{display:block;color:var(--muted);font-size:11px}.brandmark{background:#102c2b;color:#a6f2d3;border-radius:15px;width:44px;height:44px;display:grid;place-items:center;font-size:34px}.help{border:0;border-radius:50%;width:40px;height:40px;background:#e4eeeb;color:var(--text);font-size:20px}.container{max-width:680px;padding:12px 18px}.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,680px);display:flex;background:#fff;box-shadow:0 -4px 28px #102c2b12;border-radius:24px 24px 0 0;z-index:30;padding:10px 6px max(12px,env(safe-area-inset-bottom))}.bottomnav button{flex:1;display:flex;align-items:center;flex-direction:column;gap:5px;border:0;background:transparent;color:var(--muted);font-size:11px;padding:7px 0;border-radius:14px}.bottomnav button.active{background:#e2f5ee;color:#0f766e;font-weight:700}.bottomnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.steps{gap:8px;margin:0 0 20px}.steps .tab-btn{border:0;border-radius:10px;background:#e5edeb;color:var(--muted);padding:12px 4px}.steps .active{background:#102c2b;color:white}.card{border:0;border-radius:22px;box-shadow:0 5px 25px #102c2b08;margin-bottom:18px;padding:6px}.card-header,.card-header.dark{background:white;color:var(--text);text-transform:none;font-size:1.1rem;letter-spacing:-.3px;padding:18px 14px;gap:8px}.step-badge{background:#e8f2ef;color:#52706a;white-space:nowrap;font-size:10px}.row,.row:nth-child(even){background:white;border:0;padding:12px 14px}.row.input-row{flex-direction:column;align-items:stretch;gap:8px}.row.input-row .label{font-weight:600}.row select,.row input[type=number]{width:100%;max-width:100%;height:48px;text-align:left;text-align-last:left;padding:0 13px;border:1px solid #dce8e4;border-radius:12px;font-size:15px;font-weight:600}.row.highlight{border:0;border-radius:16px;margin:6px;background:#e4f6ee}.label{font-size:14px}.hint{font-size:12px;line-height:1.4}.tab-btn,.primary,.secondary{border:0;border-radius:14px;padding:15px!important;font-size:14px;font-weight:700;cursor:pointer}.primary,.secondary{width:100%;margin-top:12px}.primary{background:#0f766e;color:white}.secondary{background:#e4eeeb;color:#163331}.intro small{font-size:10px;letter-spacing:2px;color:#0f766e;font-weight:800}.intro h2{font-size:32px;letter-spacing:-1.5px;margin:8px 0}.intro p{color:var(--muted);margin:0 0 22px}.hero{background:#102c2b;color:white;border-radius:24px;padding:22px}.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.hero h2{margin:5px 0;font-size:22px;line-height:1.2}.hero small,.hero p{color:#b4d6ce;margin:4px 0}.hero button{background:#31534f;border:0;color:white;border-radius:10px;padding:10px 14px}.hero-top+.hero-top{margin-top:18px}.meter{position:relative;height:14px;background:#264441;border-radius:20px;margin-top:12px;overflow:hidden;border:1px solid #3c635f}
+.meter-current{position:absolute;top:0;left:0;bottom:0;background:#14b8a6;transition:width .15s ease;z-index:1}
+.meter-elapsed{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#0284c7,#38bdf8);transition:left .15s ease,width .15s ease;z-index:2}
+.meter-added{position:absolute;top:0;bottom:0;background:#83e5bb;transition:left .15s ease,width .15s ease;z-index:2;overflow:hidden}
+.meter-added.charging-active::after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(-55deg,rgba(16,44,43,0.28) 0px,rgba(16,44,43,0.28) 7px,rgba(16,44,43,0.03) 7px,rgba(16,44,43,0.03) 14px);background-size:28px 20px;animation:chargeFlow 1.05s linear infinite}
+.home-bar-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11.5px;color:#b4d6ce}
+.home-bar-legend .legend-item{display:inline-flex;align-items:center;gap:5px}
+.home-bar-legend .legend-dot{width:9px;height:9px;border-radius:3px;display:inline-block}.metrics,.live{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metrics>div{background:white;border-radius:18px;padding:15px 12px}.metrics small,.live small{display:block;color:var(--muted);font-size:11.5px}.metrics strong,.live strong{display:block;font-size:23px;margin-top:6px;letter-spacing:-0.8px}@media(max-width:380px){.metrics,.live{grid-template-columns:1fr 1fr}.metrics>div:last-child,.live>div:last-child{grid-column:1/-1}}.note{font-size:12px;color:var(--muted);line-height:1.5}.battery-box,.amp-box,.scen-box,.time-slider-box{border:0;padding:18px 14px}.battery-box{background:#f0f7f4;border-radius:18px;margin:5px}.battery-shell{height:64px;border:0;border-radius:14px;background:#dce8e4}.battery-current-fill{background:#0f766e}.battery-added-fill{background:#8cdbb8}.battery-bar-labels{font-size:15px;color:#102c2b;text-shadow:0 0 5px white,0 0 5px white}.battery-range-overlay{display:none}.soc-controls label{display:flex;justify-content:space-between;font-size:13px;margin-top:12px}.presets{display:flex;gap:8px}.presets button{flex:1;border:0;background:white;border-radius:10px;padding:10px;color:#0f766e;font-weight:700}.amp-grid{grid-template-columns:repeat(4,1fr);gap:8px}.amp-btn{padding:13px 4px;border:0;border-radius:12px;background:#edf3f1}.amp-btn .amp-val{font-size:15px}.amp-btn .amp-kw{font-size:11px}.amp-box-header{flex-wrap:wrap;gap:5px}.scen-btn{border:0;background:#edf3f1;padding:14px 5px;border-radius:12px}.scen-inline-summary{background:#e1f4ec;border:0;border-radius:16px;margin:6px}.scen-sum-val{font-size:24px}.live{background:#102c2b;color:white;border-radius:18px;padding:20px;margin:8px}.live small{color:#b4d6ce}.costhero{flex-direction:column;text-align:center;padding:25px!important;background:#102c2b!important;color:white}.costhero .label{color:#b4d6ce}.costhero .value{color:white!important;font-size:42px!important;text-align:center}.expand{margin:10px;border-radius:12px;background:#f0f5f3;padding:12px;overflow:auto}summary{cursor:pointer;font-weight:650;font-size:14px;padding:8px}.formula-box{border:0;background:transparent}.formula-code{white-space:normal;overflow-wrap:anywhere}.chart{padding:10px 14px}.chartrow{display:grid;grid-template-columns:42px 1fr 55px;gap:10px;align-items:center;padding:12px 0;font-size:13px}.chartrow small{font-size:11px;color:var(--muted)}.track{height:15px;background:#edf3f1;border-radius:6px;overflow:hidden;margin-bottom:5px}.track i{display:block;height:100%;background:#a9cfc5;border-radius:6px}.active-amp .track i{background:#0f766e}.active-amp{color:#0f766e}.didactic-banner{border:0;border-radius:12px;margin:8px;background:#edf6f2}.db-table,.db-table tbody{display:block}.db-table thead{display:none}.db-table tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:14px;margin:8px;background:#f0f5f3;border-radius:14px}.db-table td,.db-table tr:nth-child(even) td{border:0;background:transparent;padding:0!important;text-align:left}.db-table td:first-child{grid-column:1;font-size:11px;color:#607572}.db-table td:nth-child(2){grid-column:1;font-weight:650}.db-table td:nth-child(3){grid-column:2;grid-row:1/3;align-self:center;color:#0f766e}.search-box{background:white;border:0}.search-box input{height:48px;border:1px solid #dce8e4;border-radius:12px;background:#f0f5f3;font-size:14px}.guide-item{border:0;background:#f0f5f3;border-radius:14px;margin:8px;padding:10px}.guide-item p{padding:8px}.site-footer{text-align:center}.hidden{display:none!important}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #48b99b;outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body{background:#edf3f1}.container{max-width:620px}.charge-layout{background:transparent;box-shadow:none;padding:0;overflow:visible}.charge-layout>.card-header{background:transparent;padding:12px 4px 18px;font-size:23px}.charge-layout .battery-box{margin:0 0 16px;padding:24px 20px;background:white;box-shadow:0 8px 30px #102c2b09;border-radius:26px}.battery-bar-header{font-size:13px;gap:8px;align-items:center}.battery-caption{text-align:center;color:#607572;font-size:12px;margin:20px 0 12px}.battery-stage{width:76%;max-width:300px;margin:0 auto;padding:0;position:relative}.battery-shell{height:104px;border:3px solid #163e39;border-radius:22px;background:#e6eeeb;box-shadow:inset 0 0 0 5px white;isolation:isolate}.battery-current-fill,.battery-added-fill,.battery-elapsed-fill{top:6px;bottom:6px}.battery-current-fill{border-radius:13px 0 0 13px}.battery-terminal{position:absolute;right:-12px;top:33px;width:10px;height:38px;border-radius:0 6px 6px 0;background:#163e39}.battery-stage:after{content:'ϟ';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:45px;color:white;text-shadow:0 1px 5px #163e39;pointer-events:none}.battery-bar-labels{height:auto;display:block;text-align:center;color:#102c2b;font-size:25px;letter-spacing:-.7px;text-shadow:none;margin:15px 0 5px;white-space:normal}.battery-box .battery-ticks{display:none}.battery-legend{justify-content:center;margin:10px 0 22px}.soc-controls label{font-size:15px;margin-top:16px}.soc-controls b{color:#0f766e;font-size:18px}.presets button{background:#edf3f1;padding:13px}.presets button.chosen{background:#0f766e;color:white}.visual-section{background:white;border-radius:22px;margin:12px 0;padding:20px}.scen-box{margin-bottom:0;border-radius:22px 22px 0 0}.time-slider-box{margin-top:0;border-radius:0 0 22px 22px}.scen-inline-summary{margin:12px 0;padding:18px}.live{margin:12px 0;padding:22px}.live strong{font-size:30px}.amp-box-title{font-size:17px}.amp-btn{min-height:60px}.result-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px}.result-tiles .row{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;background:#edf5f2;border-radius:18px;margin:0;padding:16px;gap:8px}.result-tiles .value{font-size:23px;text-align:left;min-width:0;color:#102c2b}.result-tiles .hint{display:none}.tile-icon{font-size:25px;color:#0f766e}.schedule-result{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px;padding:18px;background:#e1f4ec;border-radius:18px}.schedule-result small{display:block;color:#52706a;font-size:12px}.schedule-result strong{display:block;font-size:20px;margin-top:6px}.chartrow{background:#f5f8f7;margin:8px 0;padding:12px;border-radius:14px}.chartrow.active-amp{background:#e1f4ec}.track{height:20px}.db-table tr{background:white;border:1px solid #e0e9e6;box-shadow:0 3px 12px #102c2b06}.steps .tab-btn{font-size:12px;padding:10px!important}.steps .tab-btn.active{background:#0f766e}.row.input-row{padding:10px 16px}.row.input-row select,.row.input-row input{background:#f4f8f6}.guide-item{padding:14px}.costhero .value{font-size:48px!important}.battery-added-fill.charging-active::after{opacity:.35}@media(max-width:350px){.result-tiles .value{font-size:19px}.battery-bar-labels{font-size:21px}.live strong{font-size:23px}}
+.battery-range-overlay{display:block;position:absolute;left:0;top:0;width:100%;height:104px;margin:0}
+.battery-range-overlay input[type="range"].bar-slider{height:104px}
+.battery-range-overlay input[type="range"].bar-slider::-webkit-slider-runnable-track{height:104px}
+.battery-range-overlay input[type="range"].bar-slider::-webkit-slider-thumb{width:24px;height:88px;margin-top:8px;border-radius:9px}
+.battery-range-overlay input[type="range"].bar-slider::-moz-range-thumb{width:24px;height:88px;border-radius:9px}
+.battery-stage:after{top:52px}
+.amp-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.amp-box .amp-btn{padding:9px 0;min-width:0}
+.amp-box .amp-btn .amp-val{font-size:12px}
+.amp-box .amp-btn .amp-kw{font-size:9px}
+.battery-box .amp-box{padding:0;margin:22px 0 0;border:0;background:transparent}
+.amp-box .amp-btn{padding:13px 0}
+.battery-start{position:absolute;top:74px;z-index:8;pointer-events:none;background:#102c2b;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap}
+.battery-start.hidden{display:none}
+.start-chip{display:inline-block;margin-right:10px;padding:4px 10px;border-radius:8px;background:#dbeafe;color:#1d4ed8;font-size:13px;font-weight:700}
+.start-chip.hidden{display:none}
+.battery-start{display:none!important}
+.soc-controls label>span{white-space:nowrap}
+.start-chip{margin-right:8px;padding:4px 8px}
+.battery-box .battery-bar-labels{font-size:clamp(16px,5vw,21px)}
+.soc-controls label{display:none}
+.hero+.metrics{margin-top:16px}
+.quickcars{display:flex;gap:8px;margin:12px 0 18px}
+.hero .quickcars button{padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.hero .quickcars button.chosen{background:#83e5bb;color:#102c2b}
+.carrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.carrow .quickcars{margin:0}
+.hero-top+.meter,.carrow+.hero-top{margin-bottom:0}
+.hero-top+.hero-top{margin-top:18px}
+.cmpswitch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.cmpswitch.hidden{display:none}
+.cmpswitch button{border:0;border-radius:12px;padding:12px 8px;font:inherit;font-size:13px;font-weight:700;background:#e3eeea;color:#0f766e;cursor:pointer}
+.cmpswitch button.active{background:#0f766e;color:#fff}
+.mycar{background:#f4f9f7;border-radius:18px;padding:14px;margin:10px 4px;border:2px solid transparent}
+.mycar.inuse{border-color:#83e5bb;background:#eefaf5}
+.mycar-head{display:flex;align-items:center;gap:12px}
+.mycar-n{flex:none;width:30px;height:30px;border-radius:50%;background:#0f766e;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.mycar-info{flex:1;min-width:0}.mycar-info b{display:block;font-size:15px;color:#102c2b}.mycar-info small{color:#5f7774;font-size:12px}
+.mycar-tag{font-size:11px;font-weight:700;background:#83e5bb;color:#102c2b;padding:4px 9px;border-radius:99px}
+.mycar-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mycar-actions button{border:0;border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;background:#e3eeea;color:#0f766e;cursor:pointer}
+.mycar-actions button.pri{background:#0f766e;color:#fff}
+.mycar-edit{display:grid;gap:8px;margin-top:12px}
+.mycar-edit select{width:100%;max-width:none;min-width:0;height:44px;padding:0 10px;border-radius:11px;border:1px solid #cfe0db;font:inherit;font-weight:600;background:#fff;text-align:left;text-align-last:left}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="brandmark">ϟ</span><div><b>VoltHome</b><small>O teu carregamento, simplificado.</small></div></div><button aria-label="Ajuda" class="help" onclick="showTab('guia')">?</button></header>
+<div class="container"><nav aria-label="Navegação principal" class="bottomnav"><button id="btnSim" onclick="showTab('p2')"><svg viewbox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-8z"></path></svg>Simular</button><button id="btnMy" onclick="showTab('my')"><svg viewbox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 13h.01M17 13h.01"></path></svg>Veículos</button><button id="btnHome" onclick="showTab('home')"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"></path></svg>Início</button><button id="btnTab" onclick="showTab('tab')"><svg viewbox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16V14"></path></svg>Comparar</button><button id="btnGuia" onclick="showTab('guia')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 2m0 3h.01"></path></svg>Ajuda</button></nav><section id="viewHome"><div class="intro"><small>ENERGIA EM CASA</small><h2>Olá, condutor!</h2><p>Planeia a próxima carga, sem complicações.</p></div><div class="hero"><div class="carrow"><small>O meu veículo</small><div class="quickcars"><button type="button" onclick="quickCar(0)">Smart</button><button type="button" onclick="quickCar(1)">Nissan</button></div></div><div class="hero-top"><div><h2 id="homeCar">—</h2><p id="homeCap">—</p></div><button onclick="showTab('my')">Editar</button></div><div class="hero-top"><span id="homeBarTitle">Estado da carga planeada</span><b id="homeSoc">—</b></div><div class="meter"><div class="meter-current" id="homeBarCurrent" style="width:20%"></div><div class="meter-elapsed" id="homeBarElapsed" style="left:20%;width:0%;display:none"></div><div class="meter-added charging-active" id="homeBarAdded" style="left:20%;width:60%"></div></div><div class="home-bar-legend"><span class="legend-item"><span class="legend-dot" style="background:#14b8a6"></span>Carga inicial</span><span class="legend-item" id="homeLegendElapsed" style="display:none"><span class="legend-dot" style="background:#38bdf8"></span>Já carregou</span><span class="legend-item"><span class="legend-dot" style="background:#83e5bb"></span>Por carregar</span></div></div><div class="metrics"><div><small>⚑ &nbsp; Termina às</small><strong id="homeEnd">—</strong></div><div><small>◷ &nbsp; Duração</small><strong id="homeTime">—</strong></div><div><small>€ &nbsp; Custo</small><strong id="homeCost">—</strong></div></div><button class="primary" onclick="showTab('p2')">Planear carregamento →</button><button class="secondary" onclick="showTab('p1')">Configurar instalação e tarifário</button><p class="note">Simulação com os dados guardados neste dispositivo. Não existe ligação em tempo real ao veículo.</p></section>
+<div class="tabs steps">
+<button class="tab-btn active" id="btnP1" onclick="showTab('p1')">1. Instalação</button>
+<button class="tab-btn" id="btnP2" onclick="showTab('p2')">2. Carga</button>
+<button class="tab-btn" id="btnP3" onclick="showTab('p3')">3. Custos</button>
+</div>
+<!-- ECRÃ 1: VEÍCULO, LIGAÇÃO E TARIFÁRIO -->
+<div id="viewP1">
+<!-- PASSO 1: VEÍCULO, LIGAÇÃO E TARIFÁRIO -->
+<div class="card">
+<div class="card-header">
+<span>Configurar a instalação</span>
+<span class="step-badge">Ecrã 1 de 3</span>
+</div>
+<div class="hidden row input-row">
+<div class="label-wrap">
+<span class="label">Marca do Veículo</span>
+</div>
+<select id="marca"></select>
+</div>
+<div class="hidden row input-row">
+<div class="label-wrap">
+<span class="label">Modelo / Versão</span>
+</div>
+<select id="modelo"></select>
+</div>
+<div class="hidden row">
+<div class="label-wrap">
+<span class="label">Capacidade Útil da Bateria</span>
+<span class="hint">Energia real utilizável pelo automóvel</span>
+</div>
+<span class="value" id="capUtil">39.0 kWh</span>
+</div>
+<!-- Tipo de Ligação Elétrica -->
+<div class="row input-row">
+<div class="label-wrap">
+<span class="label">Tipo de Ligação Elétrica</span>
+<span class="hint">1F = 230 V • 3F = 400 V (√3)</span>
+</div>
+<select id="fases">
+<option selected="" value="1">Monofásico (1F)</option>
+<option value="3">Trifásico (3F)</option>
+</select>
+</div>
+<!-- Tipo de Tarifário e respetivas tarifas -->
+<div class="row input-row">
+<div class="label-wrap">
+<span class="label">Tipo de Tarifário</span>
+<span class="hint">Preço único ou Vazio / Fora de Vazio</span>
+</div>
+<select id="tipoTarifa">
+<option selected="" value="simples">Simples</option>
+<option value="bihorario">Bi-horário</option>
+</select>
+</div>
+<div class="row input-row" id="rowTarifaSimples">
+<div class="label-wrap">
+<span class="label">Tarifa Simples (€/kWh)</span>
+</div>
+<input id="tarifaSimples" max="5" min="0" step="0.001" type="number" value="0.16"/>
+</div>
+<div class="row input-row hidden" id="rowTarifaVazio">
+<div class="label-wrap">
+<span class="label">Tarifa Vazio (€/kWh)</span>
+<span class="hint">Período económico (noturno)</span>
+</div>
+<input id="tarifaVazio" max="5" min="0" step="0.001" type="number" value="0.11"/>
+</div>
+<div class="row input-row hidden" id="rowTarifaFora">
+<div class="label-wrap">
+<span class="label">Tarifa Fora de Vazio (€/kWh)</span>
+<span class="hint">Período normal / diurno</span>
+</div>
+<input id="tarifaFora" max="5" min="0" step="0.001" type="number" value="0.21"/>
+</div>
+<div class="row input-row hidden" id="rowInicioVazio">
+<div class="label-wrap">
+<span class="label">Início Período Vazio</span>
+</div>
+<select id="inicioVazio"></select>
+</div>
+<div class="row input-row hidden" id="rowFimVazio">
+<div class="label-wrap">
+<span class="label">Fim Período Vazio</span>
+</div>
+<select id="fimVazio"></select>
+</div>
+</div>
+<button class="tab-btn active" onclick="showTab('p2')" style="width:100%;margin-top:10px;padding:11px;" type="button">Continuar →</button>
+</div>
+<!-- ECRÃ 2: HORÁRIO, ESTADO DA CARGA E CORRENTE -->
+<div class="hidden" id="viewP2">
+<!-- PASSO 2: HORÁRIO, ESTADO DA CARGA E CORRENTE -->
+<div class="card charge-layout">
+<div class="card-header">
+<span>Planear carregamento</span>
+<span class="step-badge">Ecrã 2 de 3</span>
+</div><!-- Planeamento Horário Integrado (2 Opções + Slide de Hora) -->
+<div class="scen-box visual-section">
+<div class="amp-box-header" style="margin-bottom:4px;">
+<span class="amp-box-title">Planeamento Horário</span>
+<span class="amp-box-sub" id="scenShortHint">Hora em que ligas o carro</span>
+</div>
+<input id="cenario" type="hidden" value="A"/>
+<div class="scen-grid" id="scenGrid">
+<button class="scen-btn active" data-scen="A" onclick="selectScenario('A')" type="button">
+<span class="scen-title">Hora de Início</span>
+<span class="scen-sub">Sei quando ligo</span>
+</button>
+<button class="scen-btn" data-scen="B" onclick="selectScenario('B')" type="button">
+<span class="scen-title">Hora de Saída</span>
+<span class="scen-sub">Hora objetivo</span>
+</button>
+</div>
+</div>
+<div class="time-slider-box visual-section">
+<input id="horaRef" type="hidden" value="1350"/>
+<div class="slider-top">
+<div>
+<span id="lblHoraRef">Hora de Início</span>
+<div class="hint" id="hintHoraRef">Hora a que começa a carregar</div>
+</div>
+<span class="pct-pill" id="horaRefVal" style="font-size:1.18rem;padding:5px 12px;min-width:74px;background:#dbeafe;border-width:2px;box-shadow:0 1px 4px rgba(29,78,216,0.15);">22:30</span>
+</div>
+<input aria-label="Selecionar hora em passos de 30 minutos" id="horaRefSlider" max="1410" min="0" step="30" type="range" value="1350"/>
+<div class="battery-ticks">
+<span>00:00</span>
+<span>06:00</span>
+<span>12:00</span>
+<span>18:00</span>
+<span>23:30</span>
+</div>
+</div>
+<div class="scen-inline-summary hidden" id="rowMainResult">
+<div class="scen-sum-meta" style="text-align:left;">
+<div id="valRow23">Mesmo Dia</div>
+<div id="resPcarTop" style="color:var(--text);">3.68 kW • 06:22</div>
+</div>
+<div class="scen-sum-main" style="text-align:right;align-items:flex-end;">
+<span class="scen-sum-lbl" id="lblRow22">Hora de Conclusão</span>
+<span class="scen-sum-val" id="valRow22">--:--</span>
+</div>
+</div>
+<div class="battery-box">
+<div class="battery-visual-wrap" style="margin-bottom:0;">
+<div class="battery-bar-header">
+<span>Nível da bateria</span>
+<span id="barSummary">+60% (+23.40 kWh)</span>
+</div>
+<div class="battery-caption">Energia para a próxima viagem</div><div class="battery-stage">
+<div class="battery-shell">
+<div class="battery-current-fill" id="barCurrent" style="width:20%"></div>
+<div class="battery-elapsed-fill" id="barElapsed" style="left:20%;width:0%;display:none;"></div>
+<div class="battery-added-fill charging-active" id="barAdded" style="left:20%;width:60%"></div>
+
+</div>
+<div class="battery-range-overlay">
+<input aria-label="Deslizar bateria atual no gráfico" class="bar-slider" id="barSocAtual" max="100" min="0" step="1" type="range" value="20"/>
+<input aria-label="Deslizar bateria pretendida no gráfico" class="bar-slider target-slider" id="barSocAlvo" max="100" min="0" step="1" type="range" value="80"/>
+</div>
+<div class="battery-start hidden" id="batteryStart"></div><div aria-hidden="true" class="battery-terminal"></div></div><div class="battery-bar-labels" id="barCenterText">20% → 80%</div>
+<div class="battery-ticks">
+<span>0%</span>
+<span>25%</span>
+<span>50%</span>
+<span>75%</span>
+<span>100%</span>
+</div>
+<div class="battery-legend" id="barLegend">
+<span class="legend-item"><span class="legend-dot" style="background:#0f766e"></span>Carga inicial</span>
+<span class="legend-item" id="legendElapsedItem" style="display:none;"><span class="legend-dot" style="background:#0284c7"></span>Já carregou</span>
+<span class="legend-item"><span class="legend-dot" style="background:#8cdbb8"></span>Por carregar</span>
+</div>
+</div>
+<input id="socAtual" type="hidden" value="20"/>
+<input id="socAlvo" type="hidden" value="80"/>
+<div class="soc-controls"><label for="uiSoc">Bateria inicial <span><span class="start-chip hidden" id="uiStart"></span><b id="uiSocLabel"></b></span></label><label for="uiTarget">Carregar até <b id="uiTargetLabel"></b></label><div class="presets"><button onclick="setSocUI('barSocAlvo',80)">80%</button><button onclick="setSocUI('barSocAlvo',90)">90%</button><button onclick="setSocUI('barSocAlvo',100)">100%</button></div></div><div class="amp-box">
+<div class="amp-box-header">
+<span class="amp-box-title">Velocidade de carga</span>
+<span class="amp-box-sub" id="ampTypeDesc">Wallbox 3,7 kW (1F) / 11 kW (3F)</span>
+</div>
+<input id="corrente" type="hidden" value="16"/>
+<div class="amp-grid" id="ampGrid"></div>
+
+</div><div class="slider-group" style="margin-top:12px;">
+<div class="slider-top">
+<span>Personalizar corrente (1 A)</span>
+<span class="pct-pill" id="ampSliderVal">16 A</span>
+</div>
+<input id="ampSlider" max="32" min="6" step="1" type="range" value="16"/>
+<div class="battery-bar-header" style="margin-top:2px;font-size:0.72rem;font-weight:600;color:var(--muted);">
+<span>6 A</span>
+<span>16 A</span>
+<span>32 A</span>
+</div>
+</div></div>
+<!-- Controlo interativo de 1% em 1% com barra visual -->
+
+<div class="live"><div><small>Termina às</small><strong id="liveEnd">—</strong></div><div><small>Tempo estimado</small><strong id="liveTime">—</strong></div><div><small>Custo estimado</small><strong id="liveCost">—</strong></div></div></div>
+<div style="display:flex;gap:8px;margin-top:10px;">
+<button class="tab-btn" onclick="showTab('p1')" style="flex:1;padding:11px;" type="button">← Anterior</button>
+<button class="tab-btn active" onclick="showTab('p3')" style="flex:2;padding:11px;" type="button">Ver resultado →</button>
+</div>
+</div>
+<!-- ECRÃ 3: CUSTOS E RESUMO -->
+<div class="hidden" id="viewP3">
+<!-- DETALHE BI-HORÁRIO (VISÍVEL APENAS EM BI-HORÁRIO) -->
+<!-- RESUMO DIDÁTICO DOS CÁLCULOS -->
+<div class="card">
+<div class="row highlight costhero">
+<div class="label-wrap">
+<span class="label">Custo Estimado Total (€)</span>
+</div>
+<span class="value" id="resCusto">0,00 €</span>
+</div><div class="schedule-result"><div><small id="resultScheduleLabel">Hora de conclusão</small><strong id="resultScheduleTime">—</strong></div><div><small>Dia previsto</small><strong id="resultScheduleDay">—</strong></div></div><div class="card-header dark">
+<span>O teu carregamento</span>
+<span class="step-badge">Passo a Passo</span>
+</div><div class="result-tiles"><div class="row highlight"><span aria-hidden="true" class="tile-icon">◷</span>
+<div class="label-wrap">
+<span class="label">Tempo Total de Carga</span>
+<span class="hint">Energia a carregar ÷ Potência</span>
+</div>
+<span class="value" id="resDuracao">00:00</span>
+</div><div class="row"><span aria-hidden="true" class="tile-icon">▰</span>
+<div class="label-wrap">
+<span class="label">Percentagem a carregar</span>
+</div>
+<span class="value" id="resInc">60%</span>
+</div><div class="row"><span aria-hidden="true" class="tile-icon">ϟ</span>
+<div class="label-wrap">
+<span class="label">Energia Necessária (kWh)</span>
+<span class="hint">Capacidade × % a carregar</span>
+</div>
+<span class="value" id="resEbat">0.00 kWh</span>
+</div><div class="row"><span aria-hidden="true" class="tile-icon">↯</span>
+<div class="label-wrap">
+<span class="label">Potência Elétrica (kW)</span>
+<span class="hint">Tensão × Corrente</span>
+</div>
+<span class="value" id="resPcar">0.00 kW</span>
+</div></div>
+
+
+
+
+<div class="row hidden" id="rowResVazioKwh">
+<div class="label-wrap">
+<span class="label">Consumo em Vazio (kWh)</span>
+</div>
+<span class="value" id="resVazioKwh">0.00 kWh</span>
+</div>
+<div class="row hidden" id="rowResVazioEur">
+<div class="label-wrap">
+<span class="label">Custo em Vazio (€)</span>
+</div>
+<span class="value" id="resVazioEur">0,00 €</span>
+</div>
+<div class="row hidden" id="rowResForaKwh">
+<div class="label-wrap">
+<span class="label">Consumo Fora de Vazio (kWh)</span>
+</div>
+<span class="value" id="resForaKwh">0.00 kWh</span>
+</div>
+<div class="row hidden" id="rowResForaEur">
+<div class="label-wrap">
+<span class="label">Custo Fora de Vazio (€)</span>
+</div>
+<span class="value" id="resForaEur">0,00 €</span>
+</div>
+<details class="expand"><summary>Como calculámos estes valores?</summary><div class="formula-box" id="formulaLiveBox">
+<strong>Fórmula aplicada neste cálculo:</strong><br/>
+<span class="formula-code" id="formulaLiveText">23,40 kWh ÷ 3,68 kW = 6,36 h (06:22)</span>
+</div></details>
+<p class="note" style="padding:0 14px">Estimativa ideal: não inclui perdas de carregamento nem limites do veículo ou da instalação. Usa apenas correntes autorizadas para o teu equipamento.</p></div><div class="card hidden" id="cardBiHorario">
+<div class="card-header">
+<span>Detalhe Tarifário Bi-horário</span>
+<span class="step-badge">Repartição</span>
+</div>
+<div class="didactic-banner" id="didacticBiText">
+          O carregamento ocorre 100% dentro do horário económico de Vazio.
+        </div>
+<div class="row">
+<div class="label-wrap">
+<span class="label">Consumo em Vazio</span>
+</div>
+<span class="value" id="biVazioKwh">0.00 kWh (0%)</span>
+</div>
+<div class="row">
+<div class="label-wrap">
+<span class="label">Custo em Vazio</span>
+</div>
+<span class="value" id="biVazioEur">0,00 €</span>
+</div>
+<div class="row">
+<div class="label-wrap">
+<span class="label">Consumo Fora de Vazio</span>
+</div>
+<span class="value" id="biForaKwh">0.00 kWh (0%)</span>
+</div>
+<div class="row">
+<div class="label-wrap">
+<span class="label">Custo Fora de Vazio</span>
+</div>
+<span class="value" id="biForaEur">0,00 €</span>
+</div>
+<div class="row highlight">
+<div class="label-wrap">
+<span class="label">Custo Total Bi-horário</span>
+</div>
+<span class="value" id="biTotalEur">0,00 €</span>
+</div>
+</div>
+<button class="tab-btn" onclick="showTab('p2')" style="width:100%;margin-top:10px;padding:11px;" type="button">← Editar carregamento</button>
+</div>
+<!-- ABA 2: TABELA 6A-32A -->
+<div class="cmpswitch hidden" id="cmpSwitch"><button type="button" id="cmpBtnVel" class="active" onclick="showCmp('vel')">Comparar velocidades de carregamento</button><button type="button" id="cmpBtnDb" onclick="showCmp('db')">Base dados veículos</button></div>
+<div class="hidden" id="viewTab">
+<div class="card">
+<div class="card-header">
+<span>Comparar velocidades</span>
+<span class="step-badge" id="tabBadgeFases">1F • 230 V</span>
+</div>
+<div class="didactic-banner">
+          Compara como a <strong>corrente (Amperes)</strong> altera a potência (kW), o tempo de espera e o custo no tarifário escolhido. A linha destacada a verde é a sua seleção atual.
+        </div>
+<div class="chart" id="compareChart"></div><details class="expand tablewrap"><summary>Ver tabela completa</summary><table>
+<thead>
+<tr>
+<th>Corr.</th>
+<th>Pot.</th>
+<th>Duração</th>
+<th>Cen. A<br/>Fim</th>
+<th>Cen. B<br/>Início</th>
+<th>Custo</th>
+</tr>
+</thead>
+<tbody id="tabelaBody"></tbody>
+</table></details>
+</div>
+</div>
+<!-- ABA 3: BASE DE DADOS VE -->
+<div class="hidden" id="viewDb">
+<div class="card">
+<div class="card-header">
+<span>Encontrar veículo</span>
+<span class="step-badge">Toque para escolher</span>
+</div>
+<div class="search-box">
+<input id="dbSearch" oninput="filterDb()" placeholder="Pesquisar marca ou modelo (ex: Leaf, i3, Smart)..." type="text"/>
+</div>
+<table class="db-table">
+<thead>
+<tr>
+<th>Marca</th>
+<th>Modelo</th>
+<th>Cap. Útil</th>
+</tr>
+</thead>
+<tbody id="dbBody"></tbody>
+</table>
+</div>
+</div>
+<!-- ABA: OS MEUS VEÍCULOS -->
+<div class="hidden" id="viewMy"><div class="card"><div class="card-header"><span>Os meus veículos</span></div><div class="didactic-banner">Os veículos que possuis. Os dois primeiros correspondem aos botões do cartão &laquo;O meu veículo&raquo; no Início.</div><div id="myList"></div></div></div>
+<!-- ABA 4: GUIA DIDÁTICO -->
+<div class="hidden" id="viewGuia">
+<div class="card">
+<div class="card-header">
+<span>Aprender sobre carregamento</span>
+<span class="step-badge">Aprender</span>
+</div>
+<details class="guide-item"><summary>1. kW vs. kWh (Potência vs. Energia)</summary><p><strong>kW (quilowatt)</strong> é a velocidade a que a eletricidade entra no carro (como o caudal de uma mangueira). <strong>kWh (quilowatt-hora)</strong> é a quantidade total de energia que cabe na bateria (como os litros de um depósito).</p></details>
+<details class="guide-item"><summary>2. Como se calcula o tempo de carregamento?</summary><p>Basta dividir a energia que falta carregar (kWh) pela potência do carregador (kW):<br/>
+<span class="formula-code">Tempo (h) = Energia (kWh) ÷ Potência (kW)</span></p></details>
+<details class="guide-item"><summary>3. Monofásico (1F) vs. Trifásico (3F)</summary><p>Numa instalação <strong>Monofásica (230 V)</strong>, a potência é <span class="formula-code">P = 230 × A ÷ 1000</span>. Numa instalação <strong>Trifásica (400 V)</strong>, a potência triplica: <span class="formula-code">P = √3 × 400 × A ÷ 1000</span> (cerca de 3× mais rápido para a mesma amperagem).</p></details>
+<details class="guide-item"><summary>4. Porque carregar entre 20% e 80%?</summary><p>No dia a dia, manter a bateria entre <strong>20% e 80%</strong> reduz a degradação química das células de lítio e evita a redução de velocidade que ocorre nos últimos 10% a 20% do carregamento.</p></details>
+<details class="guide-item"><summary>5. Como poupar com o Tarifário Bi-horário?</summary><p>No tarifário bi-horário, a eletricidade é mais barata durante o <strong>período de Vazio</strong> (normalmente entre as 22:00 e as 08:00). Utilize o <strong>Cenário B</strong> para agendar o início do carregamento de modo a aproveitar ao máximo as horas de vazio.</p></details>
+</div>
+</div>
+<footer class="site-footer">By Paulo Fraga</footer>
+</div>
+<script>
+    const EV_DATA = {"Audi": [{"model": "Q4 e-tron 45", "cap": 77.0}, {"model": "Q6 e-tron", "cap": 94.9}, {"model": "A6 Sportback e-tron", "cap": 94.9}, {"model": "e-tron GT quattro", "cap": 97.0}], "BMW": [{"model": "i3 (60Ah / 17.8 kWh)", "cap": 17.8}, {"model": "i3 (94Ah / 27.2 kWh)", "cap": 27.2}, {"model": "i3 (120Ah / 37.9 kWh)", "cap": 37.9}, {"model": "iX1 eDrive20 / xDrive30", "cap": 64.7}, {"model": "iX2 eDrive20 / xDrive30", "cap": 64.7}, {"model": "iX3 50 xDrive", "cap": 108.7}, {"model": "i4 eDrive40", "cap": 81.3}, {"model": "i5 eDrive40", "cap": 81.2}, {"model": "i7 eDrive50", "cap": 101.7}], "BYD": [{"model": "Dolphin Surf (30 kWh)", "cap": 30.0}, {"model": "Dolphin Surf (43.2 kWh)", "cap": 43.2}, {"model": "Dolphin 60.4 kWh", "cap": 60.5}, {"model": "ATTO 3 (60.5 kWh)", "cap": 60.5}, {"model": "SEAL 82.5 kWh", "cap": 82.5}, {"model": "SEALION 7 82.5 kWh", "cap": 82.5}, {"model": "SEALION 7 91.3 kWh", "cap": 91.3}], "Citroen": [{"model": "e-C3 44 kWh", "cap": 43.8}, {"model": "e-C3 Aircross 44 kWh", "cap": 43.8}, {"model": "e-C4 50 kWh", "cap": 46.3}, {"model": "e-C4 54 kWh", "cap": 50.8}, {"model": "e-C5 Aircross Long Range", "cap": 96.9}], "Cupra": [{"model": "Born 58 kWh", "cap": 58.0}, {"model": "Born 60 kWh", "cap": 60.0}, {"model": "Born 77 kWh", "cap": 77.0}, {"model": "Born VZ / 79 kWh", "cap": 79.0}, {"model": "Tavascan 77 kWh", "cap": 77.0}], "Dacia": [{"model": "Spring Electric 45 / 65", "cap": 25.0}, {"model": "Spring Electric 70 / 100", "cap": 24.0}], "Fiat": [{"model": "500e Hatchback 24 kWh", "cap": 21.3}, {"model": "500e Hatchback 42 kWh", "cap": 37.3}, {"model": "600e 54 kWh", "cap": 50.8}, {"model": "Grande Panda Electric", "cap": 43.8}], "Ford": [{"model": "Explorer Standard Range", "cap": 52.0}, {"model": "Explorer Extended Range", "cap": 77.0}, {"model": "Capri Extended Range", "cap": 77.0}, {"model": "Mustang Mach-E SR (72.6 kWh)", "cap": 72.6}, {"model": "Mustang Mach-E ER (91 kWh)", "cap": 91.0}], "Hyundai": [{"model": "INSTER 42 kWh", "cap": 39.0}, {"model": "INSTER 49 kWh", "cap": 46.0}, {"model": "Kona Electric 39 kWh", "cap": 39.2}, {"model": "Kona Electric 48 kWh", "cap": 48.4}, {"model": "Kona Electric 64 kWh", "cap": 64.0}, {"model": "Kona Electric 65 kWh", "cap": 65.4}, {"model": "IONIQ 5 58 kWh", "cap": 54.0}, {"model": "IONIQ 5 77.4 kWh", "cap": 74.0}, {"model": "IONIQ 5 84 kWh", "cap": 80.0}, {"model": "IONIQ 6 77.4 kWh", "cap": 74.0}, {"model": "IONIQ 6 84 kWh", "cap": 80.0}], "Jeep": [{"model": "Avenger Electric 54 kWh", "cap": 50.8}], "Kia": [{"model": "e-Niro 39 kWh", "cap": 39.2}, {"model": "e-Niro 64 kWh", "cap": 64.0}, {"model": "Niro EV 64.8 kWh", "cap": 64.8}, {"model": "EV3 Standard Range", "cap": 55.0}, {"model": "EV3 Long Range", "cap": 78.0}, {"model": "EV6 77.4 kWh", "cap": 74.0}, {"model": "EV6 84 kWh", "cap": 80.0}, {"model": "EV9 99.8 kWh", "cap": 96.0}], "Leapmotor": [{"model": "T03 37.3 kWh", "cap": 36.0}, {"model": "C10 69.9 kWh", "cap": 68.0}], "Mazda": [{"model": "MX-30 35.5 kWh", "cap": 30.0}, {"model": "Mazda6e 68.8 kWh", "cap": 66.0}, {"model": "Mazda6e 80 kWh", "cap": 78.0}], "Mercedes": [{"model": "EQA 250 (66.5 kWh)", "cap": 66.5}, {"model": "EQA 250+ (70.5 kWh)", "cap": 70.5}, {"model": "EQB 250+ (70.5 kWh)", "cap": 70.5}, {"model": "EQE 350+ (90.6 kWh)", "cap": 90.6}, {"model": "EQS 450+ (118 kWh)", "cap": 118.0}], "MG": [{"model": "ZS EV Standard Range", "cap": 49.0}, {"model": "ZS EV Long Range", "cap": 68.3}, {"model": "MG4 Standard 51 kWh", "cap": 50.8}, {"model": "MG4 Electric 64 kWh", "cap": 61.7}, {"model": "MG4 Extended Range 77 kWh", "cap": 74.4}, {"model": "MG5 Electric Long Range", "cap": 57.4}], "Mini": [{"model": "Cooper SE (32.6 kWh)", "cap": 28.9}, {"model": "Cooper E (40.7 kWh)", "cap": 36.6}, {"model": "Cooper SE (54.2 kWh)", "cap": 49.2}, {"model": "Aceman E (42.5 kWh)", "cap": 38.5}, {"model": "Aceman SE (54.2 kWh)", "cap": 49.2}, {"model": "Countryman E / SE", "cap": 64.6}], "Nissan": [{"model": "LEAF 24 kWh", "cap": 21.3}, {"model": "LEAF 30 kWh", "cap": 27.2}, {"model": "LEAF 40 kWh (MY18-25)", "cap": 39.0}, {"model": "LEAF 62 kWh e+", "cap": 59.0}, {"model": "LEAF 52 kWh (MY25)", "cap": 52.9}, {"model": "LEAF 75 kWh (MY25)", "cap": 75.1}, {"model": "Ariya 63 kWh", "cap": 63.0}, {"model": "Ariya 87 kWh", "cap": 87.0}], "Opel": [{"model": "Corsa-e 50 kWh", "cap": 46.3}, {"model": "Corsa Electric 51 kWh", "cap": 48.1}, {"model": "Mokka-e 50 kWh", "cap": 46.3}, {"model": "Mokka Electric 54 kWh", "cap": 50.8}, {"model": "Frontera Electric 44 kWh", "cap": 43.8}, {"model": "Grandland Electric 73 kWh", "cap": 73.0}, {"model": "Grandland Electric 97 kWh", "cap": 96.9}], "Peugeot": [{"model": "e-208 50 kWh", "cap": 46.3}, {"model": "e-208 51 kWh", "cap": 48.1}, {"model": "e-2008 50 kWh", "cap": 46.3}, {"model": "e-2008 54 kWh", "cap": 50.8}, {"model": "e-308 54 kWh", "cap": 50.8}, {"model": "e-3008 73 kWh", "cap": 73.0}, {"model": "e-3008 97 kWh Long Range", "cap": 96.9}, {"model": "e-5008 73 kWh", "cap": 73.0}], "Polestar": [{"model": "Polestar 2 Standard Range (MY24)", "cap": 67.0}, {"model": "Polestar 2 Long Range (MY24)", "cap": 79.0}, {"model": "Polestar 4 Long Range", "cap": 94.0}], "Porsche": [{"model": "Taycan (79.2 kWh)", "cap": 71.0}, {"model": "Taycan Plus (93.4 kWh)", "cap": 83.7}, {"model": "Taycan Plus (105 kWh)", "cap": 97.0}, {"model": "Macan Electric", "cap": 95.0}], "Renault": [{"model": "Twingo Z.E. / E-Tech", "cap": 21.3}, {"model": "Zoe ZE40 R90/R110", "cap": 41.0}, {"model": "Zoe ZE50 R110/R135", "cap": 52.0}, {"model": "5 E-Tech 40 kWh", "cap": 40.0}, {"model": "5 E-Tech 52 kWh", "cap": 52.0}, {"model": "4 E-Tech 40 kWh", "cap": 40.0}, {"model": "4 E-Tech 52 kWh", "cap": 52.0}, {"model": "Megane E-Tech EV40", "cap": 40.0}, {"model": "Megane E-Tech EV60", "cap": 60.0}, {"model": "Scenic E-Tech 60 kWh", "cap": 60.0}, {"model": "Scenic E-Tech 87 kWh", "cap": 87.0}], "Skoda": [{"model": "Citigo-e iV", "cap": 32.3}, {"model": "Elroq 50 (55 kWh)", "cap": 52.0}, {"model": "Elroq 60 (63 kWh)", "cap": 59.0}, {"model": "Elroq 85 (82 kWh)", "cap": 77.0}, {"model": "Enyaq 60 (62 kWh)", "cap": 58.0}, {"model": "Enyaq 80 / 85 (82 kWh)", "cap": 77.0}], "Smart": [{"model": "EQ fortwo (17.6 kWh)", "cap": 16.7}, {"model": "EQ forfour (17.6 kWh)", "cap": 16.7}, {"model": "#1 Pure (49 kWh)", "cap": 47.0}, {"model": "#1 Pro+ / Premium / Brabus", "cap": 62.0}, {"model": "#3 Pro (49 kWh)", "cap": 47.0}, {"model": "#3 Pro+ / Premium / Brabus", "cap": 62.0}, {"model": "#5 Pro (76 kWh)", "cap": 74.4}, {"model": "#5 Pro+ / Premium (100 kWh)", "cap": 94.0}], "Tesla": [{"model": "Model 3 SR+ LFP (55 kWh)", "cap": 52.5}, {"model": "Model 3 RWD (60 kWh)", "cap": 57.5}, {"model": "Model 3 Long Range / Perf.", "cap": 75.0}, {"model": "Model Y RWD (60 kWh)", "cap": 57.5}, {"model": "Model Y Long Range (75 kWh)", "cap": 75.0}, {"model": "Model Y Premium AWD (Juniper)", "cap": 79.0}, {"model": "Model S / X Dual Motor", "cap": 95.0}], "Volkswagen": [{"model": "e-up! (36.8 kWh)", "cap": 32.3}, {"model": "ID.3 Pure 52 kWh", "cap": 52.0}, {"model": "ID.3 Pro 58 kWh", "cap": 58.0}, {"model": "ID.3 Pro S 77 kWh", "cap": 77.0}, {"model": "ID.4 Pure 52 kWh", "cap": 52.0}, {"model": "ID.4 Pro 77 kWh", "cap": 77.0}, {"model": "ID.7 Pro 77 kWh", "cap": 77.0}, {"model": "ID.7 Pro S 86 kWh", "cap": 86.0}], "Volvo": [{"model": "EX30 Single Motor (51 kWh)", "cap": 49.0}, {"model": "EX30 Extended Range (69 kWh)", "cap": 65.0}, {"model": "EX40 Single Motor (69 kWh)", "cap": 66.0}, {"model": "EX40 Extended Range (82 kWh)", "cap": 79.0}, {"model": "EC40 Extended Range (82 kWh)", "cap": 79.0}, {"model": "EX90 Twin Motor (111 kWh)", "cap": 102.0}]};
+    const AMPS = [6, 8, 10, 13, 16, 20, 24, 32];
+    const AMP_DESC = {
+      6: "Tomada leve / carga lenta",
+      8: "Tomada doméstica padrão",
+      10: "Tomada doméstica reforçada",
+      13: "Tomada Green'up (~3 kW)",
+      16: "Wallbox 3,7 kW (1F) / 11 kW (3F)",
+      20: "Wallbox 4,6 kW (1F) / 13,8 kW (3F)",
+      24: "Wallbox 5,5 kW (1F) / 16,6 kW (3F)",
+      32: "Wallbox 7,4 kW (1F) / 22 kW (3F)"
+    };
+    const STORAGE_KEY = "simulador_carregamento_ve_v29";
+
+    function getAmpDesc(a) {
+      if (AMP_DESC[a]) return AMP_DESC[a];
+      if (a < 10) return "Corrente baixa (ajuste fino 1 A)";
+      if (a <= 16) return "Regime doméstico / wallbox standard (ajuste fino 1 A)";
+      return "Regime elevado de wallbox / trifásico (ajuste fino 1 A)";
+    }
+
+    function selectScenario(s) {
+      document.getElementById("cenario").value = s;
+      if (s === "A") {
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const snapped = Math.max(0, Math.min(1410, Math.round(nowMins / 30) * 30));
+        setHoraRefMinutes(snapped);
+        return;
+      } else if (s === "B") {
+        setHoraRefMinutes(7 * 60 + 30);
+        return;
+      }
+      calculate("cenario");
+    }
+
+    function selectAmp(a) {
+      const clamped = Math.max(6, Math.min(32, Math.round(Number(a))));
+      document.getElementById("corrente").value = clamped;
+      document.getElementById("ampSlider").value = clamped;
+      calculate("corrente");
+    }
+
+    function adjustAmp(delta) {
+      const cur = parseInt(document.getElementById("corrente").value, 10) || 16;
+      selectAmp(cur + delta);
+    }
+
+    function renderAmpButtons(selectedAmp, tensao, fatorFase) {
+      const grid = document.getElementById("ampGrid");
+      grid.innerHTML = "";
+      AMPS.forEach(a => {
+        const p = (fatorFase * tensao * a) / 1000;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "amp-btn" + (a === selectedAmp ? " active" : "");
+        btn.onclick = () => selectAmp(a);
+        btn.innerHTML = `<span class="amp-val">${a} A</span>`;
+        grid.appendChild(btn);
+      });
+      document.getElementById("ampSlider").value = selectedAmp;
+      document.getElementById("ampSliderVal").textContent = selectedAmp + " A";
+      document.getElementById("ampTypeDesc").textContent = getAmpDesc(selectedAmp);
+    }
+
+    function formatHHMM(totalMinutes) {
+      const mod = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
+      const h = Math.floor(mod / 60);
+      const m = mod % 60;
+      return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    }
+
+    function formatDuration(hours) {
+      const totalMins = Math.round(hours * 60);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    }
+
+    function populateBrands() {
+      const marcaSel = document.getElementById("marca");
+      const brands = Object.keys(EV_DATA).sort();
+      brands.forEach(b => {
+        marcaSel.add(new Option(b, b, b === "Nissan", b === "Nissan"));
+      });
+    }
+
+    function populateModels(brand, selectedModel = null) {
+      const modeloSel = document.getElementById("modelo");
+      modeloSel.innerHTML = "";
+      selectedModel = selectedModel || { "Nissan": "LEAF 40 kWh (MY18-25)", "Smart": "EQ forfour (17.6 kWh)" }[brand];
+      const list = EV_DATA[brand] || [];
+      list.forEach((item, idx) => {
+        const isDef = selectedModel ? (item.model === selectedModel) : (idx === 0);
+        modeloSel.add(new Option(item.model, item.model, isDef, isDef));
+      });
+      if (list.length > 0 && (!selectedModel || modeloSel.selectedIndex === -1)) {
+        modeloSel.selectedIndex = 0;
+        modeloSel.value = list[0].model;
+      }
+    }
+
+    function setHoraRefMinutes(mins) {
+      const clamped = Math.max(0, Math.min(1410, Math.round(Number(mins) / 30) * 30));
+      document.getElementById("horaRef").value = clamped;
+      document.getElementById("horaRefSlider").value = clamped;
+      document.getElementById("horaRefVal").textContent = formatHHMM(clamped);
+      calculate("horaRef");
+    }
+
+    function adjustHoraRef(deltaMins) {
+      const cur = parseInt(document.getElementById("horaRef").value, 10);
+      const safeCur = Number.isNaN(cur) ? 1350 : cur;
+      setHoraRefMinutes(safeCur + deltaMins);
+    }
+
+    function populateStaticDropdowns() {
+      const inicioVazio = document.getElementById("inicioVazio");
+      const fimVazio = document.getElementById("fimVazio");
+      const defVazioIni = 22 * 60;
+      const defVazioFim = 8 * 60;
+      for (let m = 0; m < 1440; m += 30) {
+        const lbl = formatHHMM(m);
+        inicioVazio.add(new Option(lbl, m, m === defVazioIni, m === defVazioIni));
+        fimVazio.add(new Option(lbl, m, m === defVazioFim, m === defVazioFim));
+      }
+      setHoraRefMinutes(22 * 60 + 30);
+    }
+
+    function adjustSoc(id, delta) {
+      const el = document.getElementById(id);
+      const nextVal = Math.max(0, Math.min(100, parseInt(el.value, 10) + delta));
+      el.value = nextVal;
+      if (id === "socAtual" && nextVal > parseInt(document.getElementById("socAlvo").value, 10)) {
+        document.getElementById("socAlvo").value = nextVal;
+      } else if (id === "socAlvo" && nextVal < parseInt(document.getElementById("socAtual").value, 10)) {
+        document.getElementById("socAtual").value = nextVal;
+      }
+      calculate();
+    }
+
+    function calcCostBreakdown(startMin, durationMins, eKwh, tipoTarifa, tarifaSimples, tarifaVazio, tarifaFora, vazioIni, vazioFim) {
+      if (eKwh <= 0 || durationMins <= 0) {
+        return { eVazio: 0, eFora: 0, custoVazio: 0, custoFora: 0, custoTotal: 0 };
+      }
+      if (tipoTarifa === "simples") {
+        return {
+          eVazio: 0,
+          eFora: eKwh,
+          custoVazio: 0,
+          custoFora: eKwh * tarifaSimples,
+          custoTotal: eKwh * tarifaSimples
+        };
+      }
+      const steps = Math.max(1, Math.round(durationMins));
+      let vazioSteps = 0;
+      const startFloor = Math.floor(startMin);
+      for (let i = 0; i < steps; i++) {
+        const cur = (((startFloor + i) % 1440) + 1440) % 1440;
+        const inVazio = vazioIni < vazioFim
+          ? (cur >= vazioIni && cur < vazioFim)
+          : (cur >= vazioIni || cur < vazioFim);
+        if (inVazio) vazioSteps++;
+      }
+      const fracVazio = vazioSteps / steps;
+      const eVazio = eKwh * fracVazio;
+      const eFora = eKwh * (1 - fracVazio);
+      const custoVazio = eVazio * tarifaVazio;
+      const custoFora = eFora * tarifaFora;
+      return {
+        eVazio,
+        eFora,
+        custoVazio,
+        custoFora,
+        custoTotal: custoVazio + custoFora
+      };
+    }
+
+    function renderDbTable(filter = "") {
+      const tbody = document.getElementById("dbBody");
+      tbody.innerHTML = "";
+      const q = filter.trim().toLowerCase();
+      Object.keys(EV_DATA).sort().forEach(brand => {
+        EV_DATA[brand].forEach(item => {
+          if (!q || brand.toLowerCase().includes(q) || item.model.toLowerCase().includes(q)) {
+            const tr = document.createElement("tr");
+            tr.style.cursor = "pointer";
+            tr.title = "Tocar para selecionar este veículo";
+            tr.onclick = () => {
+              document.getElementById("marca").value = brand;
+              populateModels(brand, item.model);
+              calculate();
+              showTab("p1");
+            };
+            tr.innerHTML = `<td>${brand}</td><td>${item.model}</td><td><strong>${item.cap.toFixed(1)} kWh</strong></td>`;
+            tbody.appendChild(tr);
+          }
+        });
+      });
+    }
+
+    function filterDb() {
+      renderDbTable(document.getElementById("dbSearch").value);
+    }
+
+    function loadSaved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (saved.marca && EV_DATA[saved.marca]) {
+          document.getElementById("marca").value = saved.marca;
+          populateModels(saved.marca, saved.modelo);
+        } else {
+          populateModels(document.getElementById("marca").value);
+        }
+        ["socAtual", "socAlvo", "corrente", "fases", "tipoTarifa", "tarifaSimples", "tarifaVazio", "tarifaFora", "inicioVazio", "fimVazio", "cenario", "horaRef"].forEach(id => {
+          if (saved[id] !== undefined) {
+            const el = document.getElementById(id);
+            el.value = (id === "cenario" && saved[id] === "C") ? "A" : saved[id];
+            if (el.tagName === "SELECT" && el.selectedIndex === -1) {
+              el.selectedIndex = 0;
+            }
+          }
+        });
+        const loadedHora = parseInt(document.getElementById("horaRef").value, 10);
+        const safeHora = Number.isNaN(loadedHora) ? 1350 : Math.max(0, Math.min(1410, Math.round(loadedHora / 30) * 30));
+        document.getElementById("horaRef").value = safeHora;
+        document.getElementById("horaRefSlider").value = safeHora;
+        document.getElementById("horaRefVal").textContent = formatHHMM(safeHora);
+      } catch (e) {
+        populateModels(document.getElementById("marca").value);
+      }
+    }
+
+    function saveState() {
+      try {
+        const data = {};
+        ["marca", "modelo", "socAtual", "socAlvo", "corrente", "fases", "tipoTarifa", "tarifaSimples", "tarifaVazio", "tarifaFora", "inicioVazio", "fimVazio", "cenario", "horaRef"].forEach(id => {
+          data[id] = document.getElementById(id).value;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function getSelectedCapacity() {
+      const brand = document.getElementById("marca").value;
+      const model = document.getElementById("modelo").value;
+      const found = (EV_DATA[brand] || []).find(x => x.model === model);
+      return found ? found.cap : 39.0;
+    }
+
+    function calculate(changedId = null) {
+      let socAtual = parseInt(document.getElementById("socAtual").value, 10);
+      let socAlvo = parseInt(document.getElementById("socAlvo").value, 10);
+
+      if (changedId === "barSocAtual") {
+        socAtual = parseInt(document.getElementById("barSocAtual").value, 10);
+        document.getElementById("socAtual").value = socAtual;
+      } else if (changedId === "barSocAlvo") {
+        socAlvo = parseInt(document.getElementById("barSocAlvo").value, 10);
+        document.getElementById("socAlvo").value = socAlvo;
+      }
+
+      if ((changedId === "socAtual" || changedId === "barSocAtual") && socAtual > socAlvo) {
+        socAlvo = socAtual;
+        document.getElementById("socAlvo").value = socAlvo;
+      } else if ((changedId === "socAlvo" || changedId === "barSocAlvo") && socAlvo < socAtual) {
+        socAtual = socAlvo;
+        document.getElementById("socAtual").value = socAtual;
+      }
+
+      document.getElementById("socAtual").value = socAtual;
+      document.getElementById("socAlvo").value = socAlvo;
+      document.getElementById("barSocAtual").value = socAtual;
+      document.getElementById("barSocAlvo").value = socAlvo;
+
+      const socAtualValEl = document.getElementById("socAtualVal");
+      const socAlvoValEl = document.getElementById("socAlvoVal");
+      if (socAtualValEl) socAtualValEl.textContent = socAtual + "%";
+      if (socAlvoValEl) socAlvoValEl.textContent = socAlvo + "%";
+
+      saveState();
+      const cap = getSelectedCapacity();
+      document.getElementById("capUtil").textContent = cap.toFixed(1) + " kWh";
+
+      const amp = parseFloat(document.getElementById("corrente").value);
+      const fases = parseInt(document.getElementById("fases").value, 10);
+
+      const tipoTarifa = document.getElementById("tipoTarifa").value;
+      const isBi = tipoTarifa === "bihorario";
+      document.getElementById("rowTarifaSimples").classList.toggle("hidden", isBi);
+      document.getElementById("rowTarifaVazio").classList.toggle("hidden", !isBi);
+      document.getElementById("rowTarifaFora").classList.toggle("hidden", !isBi);
+      document.getElementById("rowInicioVazio").classList.toggle("hidden", !isBi);
+      document.getElementById("rowFimVazio").classList.toggle("hidden", !isBi);
+      document.getElementById("cardBiHorario").classList.toggle("hidden", !isBi);
+      document.getElementById("rowResVazioKwh").classList.toggle("hidden", !isBi);
+      document.getElementById("rowResVazioEur").classList.toggle("hidden", !isBi);
+      document.getElementById("rowResForaKwh").classList.toggle("hidden", !isBi);
+      document.getElementById("rowResForaEur").classList.toggle("hidden", !isBi);
+
+      const tarifaSimples = parseFloat(document.getElementById("tarifaSimples").value || 0);
+      const tarifaVazio = parseFloat(document.getElementById("tarifaVazio").value || 0);
+      const tarifaFora = parseFloat(document.getElementById("tarifaFora").value || 0);
+      const vazioIni = parseInt(document.getElementById("inicioVazio").value, 10);
+      const vazioFim = parseInt(document.getElementById("fimVazio").value, 10);
+
+      const tensao = fases === 1 ? 230 : 400;
+      const fatorFase = fases === 1 ? 1 : Math.sqrt(3);
+      document.getElementById("tabBadgeFases").textContent = (fases === 1 ? "1F • 230 V" : "3F • 400 V");
+      renderAmpButtons(amp, tensao, fatorFase);
+
+      const incPct = Math.max(0, socAlvo - socAtual);
+      const eBat = cap * (incPct / 100);
+      const pCar = (fatorFase * tensao * amp) / 1000;
+      const duracaoHoras = pCar > 0 ? eBat / pCar : 0;
+      const duracaoMins = duracaoHoras * 60;
+
+      // Resumo Técnico e Custos (calculado antes para atualizar barra dinâmica com hora atual)
+      const cenarioSel = document.getElementById("cenario");
+      const scen = cenarioSel.value === "B" ? "B" : "A";
+      cenarioSel.value = scen;
+      const rawHora = parseInt(document.getElementById("horaRef").value, 10);
+      const horaRef = Number.isNaN(rawHora) ? 1350 : rawHora;
+      document.getElementById("horaRefSlider").value = horaRef;
+      document.getElementById("horaRefVal").textContent = formatHHMM(horaRef);
+      const now = new Date();
+      const atualMins = now.getHours() * 60 + now.getMinutes();
+
+      let startAbsMin = null;
+      let endAbsMin = null;
+      let durAbsMins = 0;
+      let maxEnergyKwh = eBat;
+
+      if (scen === "A") {
+        // Considera início hoje (horaRef) ou ontem se já passou e a duração alcança agora
+        const candToday = horaRef;
+        const candYesterday = horaRef - 1440;
+        if (atualMins >= candToday && atualMins <= candToday + duracaoMins) {
+          startAbsMin = candToday;
+        } else if (atualMins >= candYesterday && atualMins <= candYesterday + duracaoMins) {
+          startAbsMin = candYesterday;
+        } else if (atualMins < candToday) {
+          startAbsMin = candToday;
+        }
+        durAbsMins = duracaoMins;
+        if (startAbsMin !== null) {
+          endAbsMin = startAbsMin + durAbsMins;
+        } else {
+          endAbsMin = horaRef + duracaoMins;
+        }
+      } else if (scen === "B") {
+        const iniToday = horaRef - duracaoMins;
+        const iniTomorrow = (horaRef + 1440) - duracaoMins;
+        if (atualMins >= iniToday && atualMins <= horaRef) {
+          startAbsMin = iniToday;
+          endAbsMin = horaRef;
+        } else if (atualMins >= iniTomorrow && atualMins <= horaRef + 1440) {
+          startAbsMin = iniTomorrow;
+          endAbsMin = horaRef + 1440;
+        } else if (atualMins < iniToday) {
+          startAbsMin = iniToday;
+          endAbsMin = horaRef;
+        } else {
+          endAbsMin = horaRef;
+        }
+        durAbsMins = duracaoMins;
+      }
+
+      let elapsedPct = 0;
+      let isChargingNow = false;
+      if (incPct > 0 && durAbsMins > 0 && startAbsMin !== null) {
+        if (atualMins > startAbsMin) {
+          const elapsedMins = Math.min(durAbsMins, atualMins - startAbsMin);
+          const fracElapsed = elapsedMins / durAbsMins;
+          elapsedPct = incPct * fracElapsed;
+          isChargingNow = elapsedMins < durAbsMins;
+        }
+      }
+
+      const elapsedWidthPct = Math.max(0, Math.min(incPct, elapsedPct));
+      const remainingStartPct = socAtual + elapsedWidthPct;
+      const remainingWidthPct = Math.max(0, incPct - elapsedWidthPct);
+
+      const barCurrentEl = document.getElementById("barCurrent");
+      const barElapsedEl = document.getElementById("barElapsed");
+      const barAddedEl = document.getElementById("barAdded");
+      const legendElapsedEl = document.getElementById("legendElapsedItem");
+
+      barCurrentEl.style.width = socAtual + "%";
+
+      if (elapsedWidthPct > 0.05) {
+        barElapsedEl.style.display = "block";
+        barElapsedEl.style.left = socAtual + "%";
+        barElapsedEl.style.width = elapsedWidthPct + "%";
+        legendElapsedEl.style.display = "inline-flex";
+      } else {
+        barElapsedEl.style.display = "none";
+        legendElapsedEl.style.display = "none";
+      }
+
+      barAddedEl.style.left = remainingStartPct + "%";
+      barAddedEl.style.width = remainingWidthPct + "%";
+      barAddedEl.classList.toggle("charging-active", isChargingNow && remainingWidthPct > 0);
+
+      const socAtualReal = socAtual + elapsedWidthPct;
+      const horaTerminoStr = formatHHMM(endAbsMin !== null ? endAbsMin : (horaRef + duracaoMins));
+      if (elapsedWidthPct > 0.05) {
+        document.getElementById("barCenterText").textContent =
+          `${socAtualReal.toFixed(0)}% → ${socAlvo}% (${horaTerminoStr})`;
+      } else if (incPct > 0) {
+        document.getElementById("barCenterText").textContent = `${socAtual}% → ${socAlvo}% (${horaTerminoStr})`;
+      } else {
+        document.getElementById("barCenterText").textContent = `${socAtual}% → ${socAlvo}%`;
+      }
+      document.getElementById("barSummary").textContent = "+" + incPct + "% (+" + eBat.toFixed(2) + " kWh)";
+
+      // Potência e duração no passo 2
+      document.getElementById("resPcarTop").textContent = `${pCar.toFixed(2)} kW • ${formatDuration(duracaoHoras)}`;
+
+      // Atualizar estado visual dos botões de cenário integrados no Passo 2
+      document.querySelectorAll("#scenGrid .scen-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.scen === scen);
+      });
+
+      const rowMainResult = document.getElementById("rowMainResult");
+      rowMainResult.classList.remove("warn");
+
+      let effectiveStartMin = horaRef;
+      let effectiveDurMins = duracaoMins;
+      let effectiveEnergy = eBat;
+
+      if (scen === "A") {
+        document.getElementById("scenShortHint").textContent = "Hora a que ligas à tomada";
+        document.getElementById("lblHoraRef").textContent = "Hora de Início";
+        document.getElementById("hintHoraRef").textContent = `Duração estimada: ${formatDuration(duracaoHoras)}`;
+        document.getElementById("lblRow22").textContent = "Hora de Conclusão";
+        const fimTotal = horaRef + duracaoMins;
+        document.getElementById("valRow22").textContent = formatHHMM(fimTotal);
+        document.getElementById("valRow23").textContent = fimTotal >= 1440 ? "Dia Seguinte (+1d)" : "Mesmo Dia";
+        effectiveStartMin = horaRef;
+      } else {
+        document.getElementById("scenShortHint").textContent = "Hora a que precisas do carro";
+        document.getElementById("lblHoraRef").textContent = "Hora de Saída";
+        document.getElementById("hintHoraRef").textContent = `Duração estimada: ${formatDuration(duracaoHoras)}`;
+        document.getElementById("lblRow22").textContent = "Agendar Início às";
+        const iniTotal = horaRef - duracaoMins;
+        document.getElementById("valRow22").textContent = formatHHMM(iniTotal);
+        document.getElementById("valRow23").textContent = iniTotal < 0 ? "Dia Anterior (-1d)" : "Mesmo Dia";
+        effectiveStartMin = iniTotal;
+      }
+
+      // Resumo Técnico e Custos
+      const costInfo = calcCostBreakdown(
+        effectiveStartMin,
+        effectiveDurMins,
+        effectiveEnergy,
+        tipoTarifa,
+        tarifaSimples,
+        tarifaVazio,
+        tarifaFora,
+        vazioIni,
+        vazioFim
+      );
+
+      document.getElementById("resDuracao").textContent = formatDuration(duracaoHoras);
+      document.getElementById("resInc").textContent = incPct + "%";
+      document.getElementById("resEbat").textContent = effectiveEnergy.toFixed(2) + " kWh";
+      document.getElementById("resPcar").textContent = pCar.toFixed(2) + " kW";
+
+      const totalEurStr = costInfo.custoTotal.toFixed(2).replace(".", ",") + " €";
+      document.getElementById("resCusto").textContent = totalEurStr;
+
+      // Fórmula didática em tempo real
+      document.getElementById("formulaLiveText").textContent =
+        `${effectiveEnergy.toFixed(2).replace(".", ",")} kWh ÷ ${pCar.toFixed(2).replace(".", ",")} kW = ${duracaoHoras.toFixed(2).replace(".", ",")} h (${formatDuration(duracaoHoras)})`;
+
+      if (isBi) {
+        const pctVazio = effectiveEnergy > 0 ? Math.round((costInfo.eVazio / effectiveEnergy) * 100) : 0;
+        const pctFora = effectiveEnergy > 0 ? (100 - pctVazio) : 0;
+        const vazioKwhStr = costInfo.eVazio.toFixed(2) + " kWh";
+        const vazioEurStr = costInfo.custoVazio.toFixed(2).replace(".", ",") + " €";
+        const foraKwhStr = costInfo.eFora.toFixed(2) + " kWh";
+        const foraEurStr = costInfo.custoFora.toFixed(2).replace(".", ",") + " €";
+
+        document.getElementById("biVazioKwh").textContent = vazioKwhStr + " (" + pctVazio + "%)";
+        document.getElementById("biVazioEur").textContent = vazioEurStr;
+        document.getElementById("biForaKwh").textContent = foraKwhStr + " (" + pctFora + "%)";
+        document.getElementById("biForaEur").textContent = foraEurStr;
+        document.getElementById("biTotalEur").textContent = totalEurStr;
+
+        document.getElementById("resVazioKwh").textContent = vazioKwhStr + " (" + pctVazio + "%)";
+        document.getElementById("resVazioEur").textContent = vazioEurStr;
+        document.getElementById("resForaKwh").textContent = foraKwhStr + " (" + pctFora + "%)";
+        document.getElementById("resForaEur").textContent = foraEurStr;
+
+        const biBanner = document.getElementById("didacticBiText");
+        if (effectiveEnergy <= 0) {
+          biBanner.textContent = "Selecione um aumento de bateria superior a 0% para calcular os custos.";
+        } else if (pctVazio === 100) {
+          biBanner.innerHTML = "<strong>Excelente!</strong> 100% do carregamento decorre na tarifa económica de Vazio.";
+        } else if (pctVazio === 0) {
+          biBanner.innerHTML = "<strong>Atenção:</strong> 100% do carregamento decorre Fora de Vazio (tarifa mais elevada).";
+        } else {
+          biBanner.innerHTML = `<strong>Carregamento misto:</strong> ${pctVazio}% aproveita o Vazio e ${pctFora}% entra em Fora de Vazio.`;
+        }
+      }
+
+      // Tabela 6A-32A
+      const tbody = document.getElementById("tabelaBody");
+      tbody.innerHTML = "";
+      AMPS.forEach(a => {
+        const p = (fatorFase * tensao * a) / 1000;
+        const durH = p > 0 ? eBat / p : 0;
+        const durM = durH * 60;
+        const startForTab = (scen === "B") ? (horaRef - durM) : horaRef;
+        const cTab = calcCostBreakdown(
+          startForTab,
+          durM,
+          eBat,
+          tipoTarifa,
+          tarifaSimples,
+          tarifaVazio,
+          tarifaFora,
+          vazioIni,
+          vazioFim
+        );
+        const tr = document.createElement("tr");
+        if (a === amp) tr.className = "active-amp";
+        const custoCellHtml = isBi
+          ? `<strong>${cTab.custoTotal.toFixed(2).replace(".", ",")} €</strong><br><span style="font-size:0.68rem;color:#475569;">V:${cTab.custoVazio.toFixed(2).replace(".", ",")}€ | FV:${cTab.custoFora.toFixed(2).replace(".", ",")}€</span>`
+          : `<strong>${cTab.custoTotal.toFixed(2).replace(".", ",")} €</strong>`;
+        tr.innerHTML = `
+          <td>${a} A</td>
+          <td>${p.toFixed(1)} kW</td>
+          <td>${formatDuration(durH)}</td>
+          <td>${formatHHMM(horaRef + durM)}</td>
+          <td>${formatHHMM(horaRef - durM)}</td>
+          <td>${custoCellHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      refreshUI();
+    }
+
+    function setSocUI(id,v){document.getElementById(id).value=v;calculate(id);}
+    function refreshUI(){
+      const bs=document.getElementById('batteryStart'),soc=Number(document.getElementById('socAtual').value);
+      const showStart=document.getElementById('cenario').value==='B'&&Number(document.getElementById('socAlvo').value)>soc;
+      bs.classList.toggle('hidden',!showStart);
+      bs.textContent='Início '+document.getElementById('valRow22').textContent+(document.getElementById('valRow23').textContent.includes('Anterior')?' (-1d)':'');
+      bs.style.left=`min(calc(${soc}% + 14px), calc(100% - 132px))`;
+      const get=id=>document.getElementById(id), txt=id=>get(id).textContent, val=id=>get(id).value;
+      get('homeCar').textContent=val('marca')+' '+val('modelo');get('homeCap').textContent=txt('capUtil');updateQuick();
+      const hCur=get('barCurrent'),hElap=get('barElapsed'),hAdd=get('barAdded'),hLeg=get('legendElapsedItem');
+      get('homeSoc').textContent=txt('barCenterText');get('barCenterText').textContent='('+(val('cenario')==='B'?txt('valRow22'):formatHHMM(Number(val('horaRef'))))+') '+txt('barCenterText');
+      get('homeBarCurrent').style.width=hCur.style.width;
+      get('homeBarElapsed').style.display=hElap.style.display;
+      get('homeBarElapsed').style.left=hElap.style.left;
+      get('homeBarElapsed').style.width=hElap.style.width;
+      get('homeLegendElapsed').style.display=hLeg.style.display;
+      get('homeBarAdded').style.left=hAdd.style.left;
+      get('homeBarAdded').style.width=hAdd.style.width;
+      get('homeBarAdded').classList.toggle('charging-active',hAdd.classList.contains('charging-active'));
+      get('homeTime').textContent=get('liveTime').textContent=txt('resDuracao');get('homeCost').textContent=get('liveCost').textContent=txt('resCusto');const endTxt=val('cenario')==='B'?formatHHMM(Number(val('horaRef'))):txt('valRow22');get('homeEnd').textContent=get('liveEnd').textContent=endTxt;
+      get('uiSocLabel').textContent=val('socAtual')+'%';get('uiStart').textContent='Início às '+txt('valRow22')+(txt('valRow23').includes('-1d')?' (-1d)':'');get('uiStart').classList.toggle('hidden',val('cenario')!=='B');get('uiTargetLabel').textContent=val('socAlvo')+'%';
+      get('resultScheduleLabel').textContent=txt('lblRow22');get('resultScheduleTime').textContent=txt('valRow22');get('resultScheduleDay').textContent=txt('valRow23'); document.querySelectorAll('.presets button').forEach(b=>b.classList.toggle('chosen',parseInt(b.textContent)===Number(val('socAlvo')))); const rows=[...get('tabelaBody').rows]; const mins=t=>{const a=t.split(':').map(Number);return a[0]*60+a[1]}; const max=Math.max(1,...rows.map(r=>mins(r.cells[2].textContent)));
+      get('compareChart').innerHTML=rows.map(r=>`<div class="chartrow ${r.className}"><b>${r.cells[0].textContent}</b><div><div class="track"><i style="width:${mins(r.cells[2].textContent)/max*100}%"></i></div><small>${r.cells[1].textContent} · ${r.cells[5].textContent}</small></div><strong>${r.cells[2].textContent}</strong></div>`).join('');
+    }
+    var MYKEY="volthome_myvehicles_v1", myEdit=-1;
+    var myCars=[{brand:"Smart",model:"EQ forfour (17.6 kWh)"},{brand:"Nissan",model:"LEAF 40 kWh (MY18-25)"},null];
+    try{const m=JSON.parse(localStorage.getItem(MYKEY)||"null");if(Array.isArray(m)&&m.length===3&&m[0]&&m[1])myCars=m;}catch(e){}
+    function saveMy(){try{localStorage.setItem(MYKEY,JSON.stringify(myCars));}catch(e){}}
+    function capOf(c){const it=(EV_DATA[c.brand]||[]).find(x=>x.model===c.model);return it?it.cap:null;}
+    function isActive(c){return !!c&&c.brand===document.getElementById("marca").value&&c.model===document.getElementById("modelo").value;}
+    function quickCar(n){const c=myCars[n];if(!c){showTab("my");return;}document.getElementById("marca").value=c.brand;populateModels(c.brand,c.model);calculate();renderMy();}
+    function updateQuick(){document.querySelectorAll(".quickcars button").forEach((b,i)=>{const c=myCars[i];if(!c)return;b.textContent=c.brand;b.classList.toggle("chosen",isActive(c));});}
+    function fillMyModels(sel,brand,model){sel.innerHTML="";(EV_DATA[brand]||[]).forEach(it=>sel.add(new Option(it.model,it.model,false,it.model===model)));}
+    function fitSel(sel){const t=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:"";const cs=getComputedStyle(sel);const w=sel.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-30;if(w<=0)return;const c=fitSel.c||(fitSel.c=document.createElement("canvas").getContext("2d"));let f=15;for(;f>8;f-=0.5){c.font="600 "+f+"px "+cs.fontFamily;if(c.measureText(t).width<=w)break;}sel.style.fontSize=f+"px";}
+    function editMy(n){myEdit=n;renderMy();}
+    function cancelMy(){myEdit=-1;renderMy();}
+    function saveMyCar(n){const b=document.getElementById("myBrand").value,m=document.getElementById("myModel").value;myCars[n]={brand:b,model:m};saveMy();myEdit=-1;updateQuick();renderMy();}
+    function removeMy(n){if(n<2)return;myCars[n]=null;saveMy();myEdit=-1;renderMy();}
+    function renderMy(){
+      const box=document.getElementById("myList");if(!box)return;box.innerHTML="";
+      myCars.forEach((c,n)=>{
+        const row=document.createElement("div");row.className="mycar"+(isActive(c)?" inuse":"");
+        const head=document.createElement("div");head.className="mycar-head";
+        const num=document.createElement("span");num.className="mycar-n";num.textContent=n+1;head.appendChild(num);
+        const info=document.createElement("div");info.className="mycar-info";
+        if(c){const cap=capOf(c);info.innerHTML="<b></b><small></small>";info.firstChild.textContent=c.brand+" "+c.model;info.lastChild.textContent=(cap?cap.toString().replace(".",",")+" kWh":"")+(n<2?(n===0?" · botão da esquerda no Início":" · botão da direita no Início"):"");}
+        else{info.innerHTML="<b>Espaço livre</b><small>Adiciona um veículo teu</small>";}
+        head.appendChild(info);
+        if(isActive(c)){const t=document.createElement("span");t.className="mycar-tag";t.textContent="Em uso";head.appendChild(t);}
+        row.appendChild(head);
+        const act=document.createElement("div");act.className="mycar-actions";
+        const mk=(label,fn,cls)=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cls)b.className=cls;b.onclick=fn;act.appendChild(b);};
+        if(myEdit===n){
+          const bs=document.createElement("select");bs.id="myBrand";Object.keys(EV_DATA).forEach(k=>bs.add(new Option(k,k,false,k===(c?c.brand:"Nissan"))));
+          const ms=document.createElement("select");ms.id="myModel";fillMyModels(ms,bs.value,c&&c.brand===bs.value?c.model:null);
+          bs.onchange=()=>{fillMyModels(ms,bs.value,null);fitSel(bs);fitSel(ms);};ms.onchange=()=>fitSel(ms);
+          const ed=document.createElement("div");ed.className="mycar-edit";ed.appendChild(bs);ed.appendChild(ms);row.appendChild(ed);
+          requestAnimationFrame(()=>{fitSel(bs);fitSel(ms);});mk("Guardar",()=>saveMyCar(n),"pri");mk("Cancelar",cancelMy);
+        }else if(c){
+          mk("Usar",()=>quickCar(n),"pri");mk("Alterar",()=>editMy(n));if(n>=2)mk("Remover",()=>removeMy(n));
+        }else{mk("Adicionar veículo",()=>editMy(n),"pri");}
+        row.appendChild(act);box.appendChild(row);
+      });
+    }
+    var cmpSub="vel";
+    function showCmp(sub){cmpSub=sub;document.getElementById("cmpBtnVel").classList.toggle("active",sub==="vel");document.getElementById("cmpBtnDb").classList.toggle("active",sub==="db");showTab("tab");}
+    function showTab(tab) {
+      document.getElementById('viewHome').classList.toggle('hidden',tab!=='home');
+      document.querySelector('.steps').classList.toggle('hidden',!['p1','p2','p3'].includes(tab));
+      document.getElementById('btnHome').classList.toggle('active',tab==='home');
+      document.getElementById('btnSim').classList.toggle('active',['p1','p2','p3'].includes(tab));
+      document.getElementById("viewP1").classList.toggle("hidden", tab !== "p1");
+      document.getElementById("viewP2").classList.toggle("hidden", tab !== "p2");
+      document.getElementById("viewP3").classList.toggle("hidden", tab !== "p3");
+      document.getElementById("cmpSwitch").classList.toggle("hidden", tab !== "tab");
+      document.getElementById("viewTab").classList.toggle("hidden", tab !== "tab" || cmpSub !== "vel");
+      document.getElementById("viewDb").classList.toggle("hidden", tab !== "tab" || cmpSub !== "db");
+      document.getElementById("viewGuia").classList.toggle("hidden", tab !== "guia");
+      document.getElementById("viewMy").classList.toggle("hidden", tab !== "my");
+      document.getElementById("btnMy").classList.toggle("active", tab === "my");
+      if (tab === "my") { myEdit = -1; renderMy(); }
+      document.getElementById("btnP1").classList.toggle("active", tab === "p1");
+      document.getElementById("btnP2").classList.toggle("active", tab === "p2");
+      document.getElementById("btnP3").classList.toggle("active", tab === "p3");
+      document.getElementById("btnTab").classList.toggle("active", tab === "tab");
+      
+      document.getElementById("btnGuia").classList.toggle("active", tab === "guia");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    populateBrands();
+    populateStaticDropdowns();
+    loadSaved();
+    if (document.getElementById("cenario").value !== "B") {
+      document.getElementById("cenario").value = "B";
+      document.getElementById("horaRef").value = 450; // saída às 07:30
+    }
+    renderDbTable();
+    calculate();
+
+    document.getElementById("marca").addEventListener("change", () => {
+      populateModels(document.getElementById("marca").value, null);
+      calculate();
+    });
+
+    const ampSliderEl = document.getElementById("ampSlider");
+    ampSliderEl.addEventListener("input", () => {
+      document.getElementById("corrente").value = ampSliderEl.value;
+      calculate("corrente");
+    });
+    ampSliderEl.addEventListener("change", () => {
+      document.getElementById("corrente").value = ampSliderEl.value;
+      calculate("corrente");
+    });
+
+    const horaSliderEl = document.getElementById("horaRefSlider");
+    horaSliderEl.addEventListener("input", () => setHoraRefMinutes(horaSliderEl.value));
+    horaSliderEl.addEventListener("change", () => setHoraRefMinutes(horaSliderEl.value));
+
+    ["barSocAtual", "barSocAlvo"].forEach(id => {
+      const sEl = document.getElementById(id);
+      sEl.addEventListener("input", () => calculate(id));
+      sEl.addEventListener("change", () => calculate(id));
+    });
+
+    document.querySelectorAll("select, input").forEach(el => {
+      if (el.id !== "marca" && el.id !== "dbSearch" && el.id !== "ampSlider" && el.id !== "barSocAtual" && el.id !== "barSocAlvo" && el.id !== "horaRefSlider") {
+        el.addEventListener("change", () => calculate(el.id));
+        el.addEventListener("input", () => calculate(el.id));
+      }
+    });
+
+    showTab("home");
+    setInterval(() => calculate(), 30000);
+  </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>

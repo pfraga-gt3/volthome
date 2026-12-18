@@ -1,0 +1,22 @@
+VoltHome - pacote PWA
+
+CONTEÚDO
+ index.html, manifest.json, sw.js, icon-192.png, icon-512.png,
+ icon-maskable-512.png, apple-touch-icon.png
+
+PUBLICAR (precisa de HTTPS)
+ Netlify:  netlify.com/drop -> arrastar esta pasta para a página.
+ GitHub Pages: criar repositório, enviar estes ficheiros, ativar Pages em Settings.
+ Cloudflare Pages: "Upload assets" e escolher a pasta.
+
+INSTALAR NO TELEMÓVEL
+ Android (Chrome): menu ⋮ -> "Instalar aplicação".
+ iPhone (Safari): Partilhar -> "Adicionar ao ecrã principal".
+
+NOVA VERSÃO
+ Substituir o index.html e mudar "volthome-v1" para "volthome-v2" no sw.js,
+ para os telemóveis atualizarem a cópia guardada.
+
+NOTA
+ Os dados (veículos, definições) ficam guardados no próprio dispositivo.
+ Não abre a instalação a partir de um ficheiro local (file://); tem de estar num endereço https.
